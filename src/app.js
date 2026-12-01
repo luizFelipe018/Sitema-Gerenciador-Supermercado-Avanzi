@@ -37,6 +37,12 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: '50mb' }))
 
+// Versão do app para o rodapé do login (pública, sem auth)
+app.get('/version', (req, res) => {
+    const { version } = require('../package.json')
+    res.set('Cache-Control', 'no-store').json({ version })
+})
+
 // Prepara a estrutura de auditoria (colunas + tabela de logs) antes das rotas
 require('./services/auditService').garantirEsquema()
 

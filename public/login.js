@@ -1,4 +1,4 @@
-﻿// Sessão de 4 horas: se ainda houver token válido, entra direto (sem pedir senha de novo ao reabrir)
+// Sessão de 4 horas: se ainda houver token válido, entra direto (sem pedir senha de novo ao reabrir)
 function sessaoValida() {
     const token = localStorage.getItem('token')
     if (!token) return false
@@ -25,6 +25,16 @@ if (sessaoValida()) {
     window.location.href = window.location.protocol === 'file:' ? 'home.html' : (normalizarServerUrl(localStorage.getItem('serverUrl')) || window.location.origin) + '/home.html'
 }
 
+// Versão atual do app no rodapé da tela de login
+;(async () => {
+    try {
+        const resposta = await fetch('/version', { cache: 'no-store' })
+        if (!resposta.ok) return
+        const { version } = await resposta.json()
+        const el = document.getElementById('versao-login')
+        if (el && version) el.textContent = `ERP Avanzi v${version}`
+    } catch { /* sem servidor, mantém o texto padrão */ }
+})()
 async function fazerLogin() {
     const usuario = document.getElementById('usuario').value.trim()
     const senha = document.getElementById('senha').value
