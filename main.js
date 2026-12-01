@@ -69,7 +69,7 @@ function setupAutoUpdate(mainWin) {
     if (!app.isPackaged) return
 
     autoUpdater.allowDowngrade = false
-    autoUpdater.autoDownload = false
+    autoUpdater.autoDownload = true
     autoUpdater.autoInstallOnAppQuit = true
     autoUpdater.logger = { info: (...args) => console.log('[autoUpdater]', ...args), warn: (...args) => console.warn('[autoUpdater]', ...args), error: (...args) => console.error('[autoUpdater]', ...args) }
 
@@ -111,19 +111,8 @@ function setupAutoUpdate(mainWin) {
         console.log('[autoUpdater] Verificando atualização...')
     })
 
-    autoUpdater.on('update-available', async (info) => {
-        const releaseNotes = typeof info.releaseNotes === 'string'
-            ? info.releaseNotes
-            : (info.releaseNotes ? String(info.releaseNotes) : 'Clique em Baixar para atualizar o Super Avanzi ERP.')
-        const baixar = await modalNoTema({
-            titulo: 'Atualização disponível',
-            mensagem: `Versão ${info.version} disponível.\n\n${releaseNotes}`,
-            okText: 'Baixar',
-            cancelText: 'Agora não',
-            confirmar: true,
-            tipo: 'info'
-        })
-        if (baixar) autoUpdater.downloadUpdate()
+    autoUpdater.on('update-available', (info) => {
+        console.log(`[autoUpdater] Atualização ${info.version} encontrada — baixando automaticamente.`)
     })
 
     autoUpdater.on('update-not-available', () => {
@@ -148,19 +137,10 @@ function setupAutoUpdate(mainWin) {
         console.log(`[autoUpdater] Baixando: ${p}% (${(progress.bytesPerSecond / 1024).toFixed(0)} KB/s)`)
     })
 
-    autoUpdater.on('update-downloaded', async (info) => {
+    autoUpdater.on('update-downloaded', (info) => {
         textoProgresso(100)
-        const fechar = await modalNoTema({
-            titulo: 'Atualização baixada',
-            mensagem: `Versão ${info.version} baixada e pronta para instalar.\n\nClique em Fechar e instalar para reiniciar o app com a nova versão.`,
-            okText: 'Fechar e instalar',
-            cancelText: 'Depois',
-            confirmar: true,
-            tipo: 'ok'
-        })
-        if (fechar) autoUpdater.quitAndInstall()
+        console.log(`[autoUpdater] Atualização ${info.version} baixada — será instalada ao fechar o app.`)
     })
-
     // Checagem inicial + a cada 4h com o app aberto
     setTimeout(() => {
         autoUpdater.checkForUpdates().catch((e) => console.error('[autoUpdater] Falha ao verificar:', e && e.message ? e.message : e))
