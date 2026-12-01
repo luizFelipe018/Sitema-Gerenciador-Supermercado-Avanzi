@@ -629,7 +629,7 @@ function renderizarPlacasPequena() {
                     ? rodapePai.querySelector('.pg-preco-unidade').textContent : '').trim()
                 const txtRodapeAtual = (rodapePai && rodapePai.querySelector('.pg-rodape-texto')
                     ? rodapePai.querySelector('.pg-rodape-texto').textContent : '').trim()
-                input.style.cssText = 'width:90%; font-size:' + el.style.fontSize + '; font-weight:bold; text-align:center; border:2px solid #b51515; border-radius:6px; background:#fff; color:#000; outline:none; padding:2px 6px; font-family:\'Segoe UI\',sans-serif;'
+                input.style.cssText = 'width:90%; font-size:' + el.style.fontSize + '; font-weight:bold; text-align:center; border:2px solid #b51515; border-radius:6px; background:#fff !important; color:#000 !important; caret-color:#000; outline:none; padding:2px 6px; font-family:\'Segoe UI\',sans-serif;'
                 el.replaceWith(input)
                 input.focus(); input.select()
 

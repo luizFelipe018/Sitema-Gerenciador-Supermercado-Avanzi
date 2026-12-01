@@ -442,7 +442,7 @@ function renderizarPlacasMedia() {    const container = document.getElementById(
 
                 const input = document.createElement('input')
                 input.value = el.innerText.trim()
-                input.style.cssText = 'width:90%; font-size:' + el.style.fontSize + '; font-weight:bold; text-align:center; border:2px solid #b51515; border-radius:6px; background:#fff; color:#000; outline:none; padding:2px 6px; font-family:\'Segoe UI\',sans-serif;'
+                input.style.cssText = 'width:90%; font-size:' + el.style.fontSize + '; font-weight:bold; text-align:center; border:2px solid #b51515; border-radius:6px; background:#fff !important; color:#000 !important; caret-color:#000; outline:none; padding:2px 6px; font-family:\'Segoe UI\',sans-serif;'
                 el.replaceWith(input)
                 input.focus(); input.select()
 
