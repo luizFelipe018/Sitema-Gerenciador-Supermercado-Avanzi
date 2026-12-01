@@ -1,4 +1,4 @@
-const CACHE_NAME = 'avanzi-erp-v15';
+const CACHE_NAME = 'avanzi-erp-v16';
 const ASSETS_TO_CACHE = [
   '/',
   '/login.html',

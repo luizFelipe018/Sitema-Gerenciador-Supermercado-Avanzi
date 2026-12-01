@@ -525,7 +525,7 @@ async function onBuscaNomeKeydownGrande(e) {
 
         tbody.innerHTML = resultados.map((p, i) => `
             <tr data-index="${i}" style="cursor:pointer; border-bottom:1px solid #f0f0f0;"
-                onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background=''">
+                onmouseover="this.style.background='rgba(181,21,21,0.14)'" onmouseout="this.style.background=''">
                 <td style="padding:8px 12px; font-size:12px; color:#666;">${p.codigo}</td>
                 <td style="padding:8px 12px; font-size:13px;">${p.descricao}</td>
                 <td style="padding:8px 12px; font-size:13px; text-align:right;">R$ ${parseFloat(p.preco_venda || 0).toFixed(2).replace('.', ',')}</td>
