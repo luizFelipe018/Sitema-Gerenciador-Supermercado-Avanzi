@@ -186,6 +186,19 @@ async function carregarPlacasGrande() {
     })
     placasSalvasGrande = carregadas.placas
 
+    coreIniciarSessoes({
+        tipo: 'grande',
+        containerId: 'container-placas-grande',
+        obterPlacas: () => placasSalvasGrande,
+        definirPlacas: (novas) => {
+            placasSalvasGrande = novas
+            paginaPlacasGrande = 0
+            placaClicadaGrande = null
+            placaClicadaElGrande = null
+            window._placasAtuais = novas
+        },
+        salvarRenderizar: () => salvarERenderizarGrande()
+    })
     vincularEventosPlacasGrande()
     renderizarPlacasGrande()
 }
@@ -222,6 +235,7 @@ function renderizarPlacasGrande() {
         const div = document.createElement('div')
         div.className = 'placa-pequena'
         div.innerHTML = montarPlacaPequenaHTML(p)
+        coreAdicionarBotaoSessao(div, p, 'grande')
 
         // Alternar entre KG e 100g ao clicar no botão
         div.querySelectorAll('.pg-toggle-fracao').forEach(btn => {

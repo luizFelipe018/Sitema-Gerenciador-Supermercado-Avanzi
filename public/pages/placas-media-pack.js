@@ -274,6 +274,19 @@ async function carregarPlacasMediaPack() {
     }
 
     renderizarPlacasMediaPack()
+    coreIniciarSessoes({
+        tipo: 'media-pack',
+        containerId: 'container-placas-mp',
+        obterPlacas: () => plaquesSalvasMP,
+        definirPlacas: (novas) => {
+            plaquesSalvasMP = novas
+            paginaPlacasMP = 0
+            placaClicadaMP = null
+            placaClicadaElMP = null
+            window._placasAtuais = novas
+        },
+        salvarRenderizar: () => salvarERenderizarMediaPack()
+    })
     vincularEventosPlacasMediaPack()
     window._placasAtuais = plaquesSalvasMP
 }
@@ -389,6 +402,7 @@ function renderizarPlacasMediaPack() {
         const div = document.createElement('div')
         div.style.cssText = 'background:#fff; overflow:hidden; display:inline-flex; flex:1; justify-content:center; align-items:flex-start; min-width:561px;'
         div.innerHTML = montarPlacaMediaPackHTML(p)
+        coreAdicionarBotaoSessao(div, p, 'media-pack')
 
         div.addEventListener('click', (e) => {
             if (e.target.closest('[data-field]')) return

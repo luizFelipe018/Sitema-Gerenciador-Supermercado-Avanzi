@@ -167,6 +167,19 @@ async function carregarPlacasMedia() {
     }
 
     renderizarPlacasMedia()
+    coreIniciarSessoes({
+        tipo: 'media',
+        containerId: 'container-placas-g',
+        obterPlacas: () => plaquesSalvasMedia,
+        definirPlacas: (novas) => {
+            plaquesSalvasMedia = novas
+            paginaPlacasMedia = 0
+            placaClicadaMedia = null
+            placaClicadaElMedia = null
+            window._placasAtuais = novas
+        },
+        salvarRenderizar: () => salvarERenderizarMedia()
+    })
     vincularEventosPlacasMedia()
     window._placasAtuais = plaquesSalvasMedia
 }
@@ -338,6 +351,7 @@ function renderizarPlacasMedia() {    const container = document.getElementById(
         const div = document.createElement('div')
         div.className = 'placa-media'
         div.innerHTML = montarPlacaMediaHTML(p)
+        coreAdicionarBotaoSessao(div, p, 'media')
 
         // clique na placa (fora dos textos) seleciona a placa do menu de contexto
         div.addEventListener('click', (e) => {

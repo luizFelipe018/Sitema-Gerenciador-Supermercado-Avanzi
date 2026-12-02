@@ -285,6 +285,19 @@ async function carregarPlacasPequena() {
     }
 
     renderizarPlacasPequena()
+    coreIniciarSessoes({
+        tipo: 'pequena',
+        containerId: 'container-placas-pequena',
+        obterPlacas: () => plaquesSalvasPequena,
+        definirPlacas: (novas) => {
+            plaquesSalvasPequena = novas
+            paginaPlacasPequena = 0
+            placaClicadaPequena = null
+            placaClicadaElPequena = null
+            window._placasAtuais = novas
+        },
+        salvarRenderizar: () => salvarERenderizarPequena()
+    })
     vincularEventosPlacasPequena()
     window._placasAtuais = plaquesSalvasPequena
 }
@@ -517,6 +530,7 @@ function renderizarPlacasPequena() {
         const div = document.createElement('div')
         div.className = 'placa-pequena'
         div.innerHTML = montarPlacaPequenaHTML(p)
+        coreAdicionarBotaoSessao(div, p, 'pequena')
 
         // clique na placa (fora dos textos) seleciona a placa do menu de contexto
         div.addEventListener('click', (e) => {

@@ -279,7 +279,9 @@ async function atlBuscar() {
         if (q) params.append('q', q)
 
         const res     = await fetch(API+`/atalhos?${params}`, { headers: authHeaders() })
-        atalhosCache = await res.json()
+        const data    = await res.json()
+        // Automações têm um centro próprio e não aparecem na lista de atalhos.
+        atalhosCache  = (Array.isArray(data) ? data : []).filter(a => a.tipo !== 'automacao')
 
         if (!atalhosCache.length) {
             lista.innerHTML = '<p style="text-align:center; color:var(--text-3); font-size:13px; padding:40px 0;">Nenhum atalho cadastrado. Adicione um ao lado!</p>'

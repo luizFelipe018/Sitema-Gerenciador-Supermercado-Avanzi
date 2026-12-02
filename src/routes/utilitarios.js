@@ -104,11 +104,12 @@ router.delete('/formatos/:id', authMiddleware, async (req, res) => {
 router.get('/atalhos', authMiddleware, async (req, res) => {
     try {
         const db = require('../config/database')
-        const { q, categoria } = req.query
+        const { q, categoria, tipo } = req.query
         let sql = 'SELECT * FROM atalhos WHERE 1=1'
         const params = []
         if (q) { sql += ' AND (nome LIKE ? OR descricao LIKE ? OR caminho LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`) }
         if (categoria) { sql += ' AND categoria = ?'; params.push(categoria) }
+        if (tipo) { sql += ' AND tipo = ?'; params.push(tipo) }
         sql += ' ORDER BY categoria, nome'
         const [rows] = await db.query(sql, params)
         res.json(rows)
@@ -166,6 +167,80 @@ router.post('/atalhos/abrir', authMiddleware, (req, res) => {
         if (err) return res.status(500).json({ error: err.message })
         res.json({ ok: true })
     })
+})
+
+/**
+ * Abre um executável cadastrado como automação.
+ * O caminho vem do banco (não do cliente) e o processo é iniciado com o
+ * diretório do próprio executável como pasta de trabalho.
+ */
+function executarAutomacao(caminho) {
+    const fs = require('fs')
+    const path = require('path')
+    const { spawn, execFile } = require('child_process')
+
+    return new Promise((resolve, reject) => {
+        try {
+            const stat = fs.statSync(caminho)
+            if (!stat.isFile()) return reject(new Error('O caminho informado não é um arquivo'))
+        } catch {
+            return reject(new Error('Executável não encontrado no caminho informado'))
+        }
+
+        const ext = path.extname(caminho).toLowerCase()
+        const cwd = path.dirname(caminho)
+
+        // .exe/.com: abre direto, sem shell, para preservar o caminho e permitir
+        // que o programa use a própria pasta como diretório de trabalho.
+        if (ext === '.exe' || ext === '.com') {
+            const child = spawn(caminho, [], { cwd, detached: true, stdio: 'ignore' })
+            child.once('error', reject)
+            child.once('spawn', () => { child.unref(); resolve() })
+            return
+        }
+
+        // .bat/.cmd: precisa do cmd, mas abre em uma janela própria.
+        if (ext === '.bat' || ext === '.cmd') {
+            const child = spawn(
+                process.env.ComSpec || 'cmd.exe',
+                ['/c', 'start', '', caminho],
+                { cwd, detached: true, stdio: 'ignore', windowsHide: true }
+            )
+            child.once('error', reject)
+            child.once('spawn', () => { child.unref(); resolve() })
+            return
+        }
+
+        // .ps1: executa com PowerShell sem perfil, sem bloquear o ERP.
+        if (ext === '.ps1') {
+            const child = spawn(
+                'powershell.exe',
+                ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', caminho],
+                { cwd, detached: true, stdio: 'ignore' }
+            )
+            child.once('error', reject)
+            child.once('spawn', () => { child.unref(); resolve() })
+            return
+        }
+
+        // Atalhos, instaladores e outros formatos: usa a associação do Windows.
+        execFile('explorer.exe', [caminho], (err) => err ? reject(err) : resolve())
+    })
+}
+
+router.post('/automacoes/:id/executar', authMiddleware, async (req, res) => {
+    try {
+        const db = require('../config/database')
+        const [rows] = await db.query(
+            "SELECT nome, caminho FROM atalhos WHERE id=? AND tipo='automacao' LIMIT 1",
+            [req.params.id]
+        )
+        if (!rows.length) return res.status(404).json({ error: 'Automação não encontrada' })
+        await executarAutomacao(rows[0].caminho)
+        res.json({ ok: true })
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
 })
 
 // Verificação de imagens

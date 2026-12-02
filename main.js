@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, shell } = require('electron')
+const { app, BrowserWindow, dialog, shell, ipcMain } = require('electron')
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const fs = require('fs')
@@ -47,6 +47,26 @@ function carregarConfigEnv() {
     }
 }
 
+function registrarIpc() {
+    ipcMain.handle('erp:selecionar-executavel', async (event) => {
+        const win = BrowserWindow.fromWebContents(event.sender)
+        const opcoes = {
+            title: 'Selecionar executável',
+            buttonLabel: 'Anexar',
+            properties: ['openFile'],
+            filters: [
+                { name: 'Executáveis', extensions: ['exe', 'com', 'bat', 'cmd', 'lnk', 'msi', 'ps1'] },
+                { name: 'Todos os arquivos', extensions: ['*'] }
+            ]
+        }
+        const resultado = win
+            ? await dialog.showOpenDialog(win, opcoes)
+            : await dialog.showOpenDialog(opcoes)
+        if (resultado.canceled || !resultado.filePaths.length) return null
+        return resultado.filePaths[0]
+    })
+}
+
 function createWindow() {
     const win = new BrowserWindow({
         width: 1280,
@@ -56,7 +76,8 @@ function createWindow() {
             nodeIntegration: false,
             contextIsolation: true,
             sandbox: true,
-            webSecurity: true
+            webSecurity: true,
+            preload: path.join(__dirname, 'preload.js')
         }
     })
 
@@ -167,6 +188,7 @@ app.whenReady().then(() => {
         return
     }
 
+    registrarIpc()
     require('./server')
     const win = createWindow()
     setupAutoUpdate(win)

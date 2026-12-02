@@ -430,6 +430,14 @@ document.getElementById('btn-terca-pizza').addEventListener('click', () => {
     carregarTercaPizza()
 })
 
+document.getElementById('btn-automacoes').addEventListener('click', () => {
+    submenuPlacas.classList.remove('open')
+    btnPlacasMenu.classList.remove('open')
+    submenuImagens.classList.remove('open')
+    btnImagensMenu.classList.remove('open')
+    carregarAutomacoes()
+})
+
 document.getElementById('btn-atalhos').addEventListener('click', () => {
     submenuPlacas.classList.remove('open')
     btnPlacasMenu.classList.remove('open')
@@ -762,6 +770,7 @@ const MAPA_PAGINAS = {
     'btn-arte-semanal': 'carregarArteSemanal',
     'btn-cardapio': 'carregarCardapio',
     'btn-terca-pizza': 'carregarTercaPizza',
+    'btn-automacoes': 'carregarAutomacoes',
     'btn-atalhos': 'carregarAtalhos',
     'btn-formatos': 'carregarFormatos',
     'btn-capitalize': 'carregarCapitalize',
